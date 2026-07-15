@@ -265,22 +265,34 @@ func CreateKeyDescription(template *KeyDescription) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	softwareEnforcedBytes, err := asn1.Marshal(*authorizationList)
+	if err != nil {
+		return nil, err
+	}
+
 	keyDesc.SoftwareEnforced = asn1.RawValue{
 		Class:      asn1.ClassUniversal,
 		Tag:        asn1.TagSequence,
 		IsCompound: true,
-		Bytes:      authorizationList.Raw,
+		FullBytes:  softwareEnforcedBytes,
 	}
 
 	authorizationList, err = createAuthorizationList(&template.TeeEnforced)
 	if err != nil {
 		return nil, err
 	}
+
+	teeEnforcedBytes, err := asn1.Marshal(*authorizationList)
+	if err != nil {
+		return nil, err
+	}
+
 	keyDesc.TeeEnforced = asn1.RawValue{
 		Class:      asn1.ClassUniversal,
 		Tag:        asn1.TagSequence,
 		IsCompound: true,
-		Bytes:      authorizationList.Raw,
+		FullBytes:  teeEnforcedBytes,
 	}
 
 	derBytes, err := asn1.Marshal(keyDesc)
