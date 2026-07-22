@@ -1,4 +1,4 @@
-module github.com/mbreban/attestation
+module github.com/smallstep/android-attestation
 
 go 1.22.3
 
