@@ -1,5 +1,5 @@
 module github.com/mbreban/attestation
 
-go 1.22.3
+go 1.25.0
 
-require golang.org/x/crypto v0.23.0
+require golang.org/x/crypto v0.52.0
