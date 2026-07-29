@@ -12,8 +12,8 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/mbreban/attestation"
-	"github.com/mbreban/attestation/cmd/attestation-cli/version"
+	attestation "github.com/smallstep/android-attestation"
+	"github.com/smallstep/android-attestation/cmd/attestation-cli/version"
 )
 
 func fatalln(a ...any) {
