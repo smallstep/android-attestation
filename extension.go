@@ -141,11 +141,28 @@ func createAuthorizationList(authList *AuthorizationList) (*authorizationList, e
 		return nil, err
 	}
 
+	var blockModes []int
+	for _, blockMode := range authList.BlockMode {
+		blockModes = append(blockModes, int(blockMode))
+	}
+	al.BlockMode = blockModes
+
+	al.MlDsaVariant, err = newIntRawValue(authList.MlDsaVariant, TagMlDsaVariant)
+	if err != nil {
+		return nil, err
+	}
+
 	var digests []int
 	for _, digest := range authList.Digest {
 		digests = append(digests, int(digest))
 	}
 	al.Digest = digests
+
+	var mgfDigests []int
+	for _, digest := range authList.MgfDigest {
+		mgfDigests = append(mgfDigests, int(digest))
+	}
+	al.MgfDigest = mgfDigests
 
 	var paddings []int
 	for _, padding := range authList.Padding {
@@ -154,6 +171,7 @@ func createAuthorizationList(authList *AuthorizationList) (*authorizationList, e
 	al.Padding = paddings
 
 	al.RollbackResistance = newBoolRawValue(authList.RollbackResistance, TagRollbackResistance)
+	al.EarlyBootOnly = newBoolRawValue(authList.EarlyBootOnly, TagEarlyBootOnly)
 	al.ActiveDateTime, err = newInt64RawValue(authList.ActiveDateTime, TagActiveDateTime)
 	if err != nil {
 		return nil, err
@@ -163,6 +181,10 @@ func createAuthorizationList(authList *AuthorizationList) (*authorizationList, e
 		return nil, err
 	}
 	al.UsageExpireDateTime, err = newInt64RawValue(authList.UsageExpireDateTime, TagUsageExpireDateTime)
+	if err != nil {
+		return nil, err
+	}
+	al.UsageCountLimit, err = newIntRawValue(authList.UsageCountLimit, TagUsageCountLimit)
 	if err != nil {
 		return nil, err
 	}
@@ -243,6 +265,10 @@ func createAuthorizationList(authList *AuthorizationList) (*authorizationList, e
 	if err != nil {
 		return nil, err
 	}
+
+	al.DeviceUniqueAttestation = newBoolRawValue(authList.DeviceUniqueAttestation, TagDeviceUniqueAttestation)
+	al.AttestationIdSecondImei = authList.AttestationIdSecondImei
+	al.ModuleHash = authList.ModuleHash
 
 	return &al, nil
 }
@@ -359,6 +385,11 @@ func newAuthorizationList(in *authorizationList) (*AuthorizationList, error) {
 		out.EcCurve = v
 	}
 
+	out.MlDsaVariant, err = newOptionnalInt(in.MlDsaVariant)
+	if err != nil {
+		return nil, err
+	}
+
 	out.RsaPublicExponent, err = newOptionnalInt64(in.RsaPublicExponent)
 	if err != nil {
 		return nil, err
@@ -368,8 +399,16 @@ func newAuthorizationList(in *authorizationList) (*AuthorizationList, error) {
 		return nil, err
 	}
 
+	for _, b := range in.BlockMode {
+		out.BlockMode = append(out.BlockMode, BlockMode(b))
+	}
+
 	for _, d := range in.Digest {
 		out.Digest = append(out.Digest, Digest(d))
+	}
+
+	for _, d := range in.MgfDigest {
+		out.MgfDigest = append(out.MgfDigest, Digest(d))
 	}
 
 	for _, m := range in.Padding {
@@ -381,6 +420,7 @@ func newAuthorizationList(in *authorizationList) (*AuthorizationList, error) {
 	}
 
 	out.RollbackResistance = isNullType(in.RollbackResistance)
+	out.EarlyBootOnly = isNullType(in.EarlyBootOnly)
 	out.ActiveDateTime, err = newOptionnalInt64(in.ActiveDateTime)
 	if err != nil {
 		return nil, err
@@ -390,6 +430,10 @@ func newAuthorizationList(in *authorizationList) (*AuthorizationList, error) {
 		return nil, err
 	}
 	out.UsageExpireDateTime, err = newOptionnalInt64(in.UsageExpireDateTime)
+	if err != nil {
+		return nil, err
+	}
+	out.UsageCountLimit, err = newOptionnalInt(in.UsageCountLimit)
 	if err != nil {
 		return nil, err
 	}
@@ -482,6 +526,10 @@ func newAuthorizationList(in *authorizationList) (*AuthorizationList, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	out.DeviceUniqueAttestation = isNullType(in.DeviceUniqueAttestation)
+	out.AttestationIdSecondImei = in.AttestationIdSecondImei
+	out.ModuleHash = in.ModuleHash
 
 	return out, nil
 }
