@@ -8,6 +8,8 @@ func (a Algorithm) String() string {
 		return "RSA"
 	case AlgoEC:
 		return "EC"
+	case AlgoMLDSA:
+		return "ML_DSA"
 	case AlgoAES:
 		return "AES"
 	case AlgoHMAC:
@@ -18,10 +20,11 @@ func (a Algorithm) String() string {
 }
 
 const (
-	AlgoRSA  Algorithm = 1
-	AlgoEC   Algorithm = 3
-	AlgoAES  Algorithm = 32
-	AlgoHMAC Algorithm = 128
+	AlgoRSA   Algorithm = 1
+	AlgoEC    Algorithm = 3
+	AlgoMLDSA Algorithm = 4
+	AlgoAES   Algorithm = 32
+	AlgoHMAC  Algorithm = 128
 )
 
 // KeyBlobUsageRequirements specifies the necessary system environment conditions for the generated key to be used.
